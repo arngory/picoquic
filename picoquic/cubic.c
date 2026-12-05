@@ -398,7 +398,7 @@ static void cubic_reset_spurious(picoquic_cnx_t* cnx, picoquic_path_t* path_x,
     double pre_reset_W_last_max = cubic_state->pre_reset_W_last_max;
 
     cubic_reset(cubic_state, path_x, current_time);
-    if (path_x->pre_reset.is_valid && path_x->pre_reset.cwin > PICOQUIC_CWIN_INITIAL) {
+    if (path_x->pre_reset.is_valid && path_x->pre_reset.cwin > PICOQUIC_PATH_CWIN_INITIAL) {
         path_x->cwin = path_x->pre_reset.cwin;
         cubic_state->ssthresh = pre_reset_ssthresh;
         cubic_state->W_reno = (double)path_x->cwin;
