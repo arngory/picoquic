@@ -28,6 +28,7 @@
 #include "tls_api.h"
 #include "picoquic_qlog.h"
 #include "picoquic_config.h"
+#include "picoquic_cubic.h"
 
 
 /* This file includes a series of tests covering edge cases, typically
@@ -3345,6 +3346,83 @@ int small_mtu_handshake_test(void)
         for (int multipath = 0; ret == 0 && multipath < 2; multipath++) {
             ret = small_mtu_one(cases[i][0], (uint8_t)cases[i][1], multipath);
         }
+    }
+    return ret;
+}
+
+/* slipstream: at the enforced MTU the ClientHello takes more packets than the client's first
+ * window (10 of the send MTU). With the client's first N datagrams lost, N of 10 or more, that
+ * whole window got no answer: the client did not repeat it before its whole ClientHello was
+ * sent (picoquic_state_client_init), and sent only PINGs until the handshake timed out. It must
+ * repeat them on the timer and connect. */
+static int client_init_loss_one(uint32_t mtu, int nb_lost)
+{
+    uint64_t simulated_time = 0;
+    uint64_t loss_mask = 0;
+    picoquic_test_tls_api_ctx_t* test_ctx = NULL;
+    picoquic_connection_id_t icid = { { 0x5a, 0x12, 3, 4, 5, 6, 7, 8 }, 8 };
+    int nb_trials = 0;
+    int ret;
+
+    icid.id[2] = (uint8_t)mtu;
+    icid.id[3] = (uint8_t)nb_lost;
+    ret = tls_api_init_ctx_ex(&test_ctx, PICOQUIC_INTERNAL_TEST_VERSION_1, PICOQUIC_TEST_SNI, PICOQUIC_TEST_ALPN,
+        &simulated_time, NULL, NULL, 0, 1, 0, &icid);
+    if (ret == 0) {
+        picoquic_delete_cnx(test_ctx->cnx_client);
+        test_ctx->cnx_client = NULL;
+        if (picoquic_set_initial_send_mtu(test_ctx->qclient, mtu, mtu) != 0 ||
+            picoquic_set_initial_send_mtu(test_ctx->qserver, mtu, mtu) != 0) {
+            DBG_PRINTF("Cannot set the MTU %u", mtu);
+            ret = -1;
+        }
+    }
+    if (ret == 0) {
+        picoquic_set_mtu_max(test_ctx->qclient, mtu);
+        /* dcubic, the slipstream client's: its first window is 10 packets of the send MTU (patch 9),
+         * where newreno's and BBR's are 10 of PICOQUIC_MAX_PACKET_SIZE */
+        picoquic_set_default_congestion_algorithm(test_ctx->qclient, picoquic_dcubic_algorithm);
+        test_ctx->cnx_client = picoquic_create_cnx(test_ctx->qclient, icid, picoquic_null_connection_id,
+            (struct sockaddr*)&test_ctx->server_addr, simulated_time, PICOQUIC_INTERNAL_TEST_VERSION_1,
+            PICOQUIC_TEST_SNI, PICOQUIC_TEST_ALPN, 1);
+        ret = (test_ctx->cnx_client == NULL) ? -1 : picoquic_start_client_cnx(test_ctx->cnx_client);
+    }
+    if (ret == 0) {
+        /* The client's first nb_lost datagrams, and no more: the mask turns, so it is cleared once
+         * its bits have gone round to the top. */
+        loss_mask = (1ull << nb_lost) - 1;
+        test_ctx->c_to_s_link->loss_mask = &loss_mask;
+        test_ctx->s_to_c_link->loss_mask = NULL;
+        while (ret == 0 && nb_trials < 100000 && !(TEST_CLIENT_READY && TEST_SERVER_READY) &&
+            test_ctx->cnx_client->cnx_state != picoquic_state_disconnected) {
+            int was_active = 0;
+            nb_trials++;
+            ret = tls_api_one_sim_round(test_ctx, &simulated_time, 0, &was_active);
+            if ((loss_mask & (UINT64_MAX >> nb_lost)) == 0) {
+                loss_mask = 0;
+            }
+        }
+        if (ret != 0 || !(TEST_CLIENT_READY && TEST_SERVER_READY)) {
+            DBG_PRINTF("MTU %u, %d lost: ret %d, client state %d, server %s, after %" PRIu64 " us",
+                mtu, nb_lost, ret, (int)test_ctx->cnx_client->cnx_state,
+                (test_ctx->cnx_server == NULL) ? "none" : "present", simulated_time);
+            ret = -1;
+        }
+    }
+
+    if (test_ctx != NULL) {
+        tls_api_delete_ctx(test_ctx);
+    }
+    return ret;
+}
+
+int client_init_loss_test(void)
+{
+    const int nb_lost[] = { 9, 10, 11, 12, 20 };
+    int ret = 0;
+
+    for (size_t i = 0; ret == 0 && i < sizeof(nb_lost) / sizeof(nb_lost[0]); i++) {
+        ret = client_init_loss_one(PICOQUIC_ENFORCED_INITIAL_MTU, nb_lost[i]);
     }
     return ret;
 }

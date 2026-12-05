@@ -3207,6 +3207,12 @@ namespace UnitTest1
             Assert::AreEqual(ret, 0);
         }
 
+        TEST_METHOD(client_init_loss) {
+            int ret = client_init_loss_test();
+
+            Assert::AreEqual(ret, 0);
+        }
+
         TEST_METHOD(initial_send_mtu_bounds) {
             int ret = initial_send_mtu_bounds_test();
 
