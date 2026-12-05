@@ -1683,6 +1683,12 @@ int picoquic_prepare_packet_client_init(picoquic_cnx_t* cnx, picoquic_path_t * p
                 cnx->retry_token_length = 0;
             }
         }
+        /* slipstream: lost Initial packets are repeated on the timer before the whole ClientHello
+         * is sent too, as after it. At a small MTU the ClientHello can take more packets than the
+         * first window (10 of the send MTU); when that window got no answer, nothing freed it, and
+         * the client sent only PINGs until the handshake timed out. Upstream's ClientHello fits in
+         * one or two packets of 1200 bytes, and the state moves on at once. */
+        retransmit_possible = 1;
         break;
     case picoquic_state_client_init_sent:
     case picoquic_state_client_init_resent:

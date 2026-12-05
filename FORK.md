@@ -61,6 +61,7 @@ patch at the next rebase.
 | Round 3: enforced MTU 64 by default, `#error` outside [64, 1200], the link-time tag | 2 |
 | Round 3: the reorder-bound tests use `PICOQUIC_REORDER_MEMORY_FACTOR` | 12 |
 | After the merge of `27cd40d`: cubic's spurious-reset restore compares with `PICOQUIC_PATH_CWIN_INITIAL` | 9 |
+| The client repeats lost Initials in `client_init` too: a ClientHello longer than the first window of 10 path MTUs, whose window got no answer, was never sent again (`client_init_loss`) | 9 |
 
 Patches 9 and 10 are tuning values carried over from the old fork. They will be measured again in the soak test
 through real resolvers, and any that turn out not to be needed will be dropped.
@@ -111,6 +112,9 @@ they check the bound the fork has (with the bound doubled in `frames.c`, all thr
 Round 3 added five tests: `vn_bounds`, `initial_send_mtu_bounds`, `small_mtu_handshake`, `path_id_override` and
 `poll_ack_count`. Each fails on the code before its fix. picoquic_ct never sets small send MTUs otherwise, so
 `small_mtu_handshake` is the only test of the paths that QUIC over DNS takes at small MTUs.
+
+`client_init_loss` (after the merge of `27cd40d`) loses a dcubic client's first 9, 10, 11, 12 and 20 datagrams at
+the enforced MTU; the client must connect. It fails from 10 on the code before its fix.
 
 ## Upstream merged into the line
 
