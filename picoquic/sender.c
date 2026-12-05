@@ -849,7 +849,7 @@ void picoquic_insert_hole_in_send_sequence_if_needed(picoquic_cnx_t* cnx, picoqu
  * Final steps of encoding and protecting the packet before sending
  */
 
-static void picoquic_mark_path_app_limited(picoquic_path_t* path_x)
+void picoquic_mark_path_app_limited(picoquic_path_t* path_x)
 {
     uint64_t limited_index = path_x->delivered + path_x->bytes_in_transit;
 
@@ -898,9 +898,6 @@ void picoquic_finalize_and_protect_packet_tuple(picoquic_cnx_t* cnx,
         packet->lost_prior = path_x->total_bytes_lost;
         packet->inflight_prior = path_x->bytes_in_transit;
         packet->delivered_app_limited = (cnx->cnx_state < picoquic_state_ready || path_x->delivered_limited_index != 0);
-        if (path_x->bytes_in_transit >= path_x->cwin && cnx->cnx_state == picoquic_state_ready) {
-            packet->sent_cwin_limited = 1;
-        }
 
         switch (packet->ptype) {
         case picoquic_packet_version_negotiation:

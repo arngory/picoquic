@@ -558,6 +558,13 @@ namespace UnitTest1
             Assert::AreEqual(ret, 0);
         }
 
+        TEST_METHOD(ack_frequency_needs_repeat)
+        {
+            int ret = ack_frequency_needs_repeat_test();
+
+            Assert::AreEqual(ret, 0);
+        }
+
         TEST_METHOD(stream_invalid_id)
         {
             int ret = stream_invalid_id_test();
@@ -652,6 +659,12 @@ namespace UnitTest1
         TEST_METHOD(qlog_frames)
         {
             int ret = qlog_frames_test();
+            Assert::AreEqual(ret, 0);
+        }
+
+        TEST_METHOD(qlog_ack_delay_exponent)
+        {
+            int ret = qlog_ack_delay_exponent_test();
             Assert::AreEqual(ret, 0);
         }
 
@@ -837,6 +850,13 @@ namespace UnitTest1
         TEST_METHOD(ackfrq_min_delay)
         {
             int ret = ackfrq_min_delay_test();
+
+            Assert::AreEqual(ret, 0);
+        }
+
+        TEST_METHOD(ackfrq_gap)
+        {
+            int ret = ackfrq_gap_test();
 
             Assert::AreEqual(ret, 0);
         }
@@ -2298,6 +2318,34 @@ namespace UnitTest1
             Assert::AreEqual(ret, 0);
         }
 
+        TEST_METHOD(migration_tuple_local_cid)
+        {
+            int ret = migration_tuple_local_cid_test();
+
+            Assert::AreEqual(ret, 0);
+        }
+
+        TEST_METHOD(retire_path0_local_cid)
+        {
+            int ret = retire_path0_local_cid_test();
+
+            Assert::AreEqual(ret, 0);
+        }
+
+        TEST_METHOD(retire_cid_before_ready)
+        {
+            int ret = retire_cid_before_ready_test();
+
+            Assert::AreEqual(ret, 0);
+        }
+
+        TEST_METHOD(probe_same_tuple)
+        {
+            int ret = probe_same_tuple_test();
+
+            Assert::AreEqual(ret, 0);
+        }
+
         TEST_METHOD(migration_long)
         {
             int ret = migration_test_long();
@@ -3361,6 +3409,14 @@ namespace UnitTest1
 
             Assert::AreEqual(ret, 0);
         }
+
+        TEST_METHOD(cc_ns_bbr_inflight_hi)
+        {
+            int ret = cc_ns_bbr_inflight_hi_test();
+
+            Assert::AreEqual(ret, 0);
+        }
+
         TEST_METHOD(cc_ns_varylink)
         {
             int ret = cc_ns_varylink_test();
@@ -3573,6 +3629,20 @@ namespace UnitTest1
         TEST_METHOD(cc_persistent_congestion)
         {
             int ret = cc_persistent_congestion_test();
+
+            Assert::AreEqual(ret, 0);
+        }
+
+        TEST_METHOD(fastcc_timeout)
+        {
+            int ret = fastcc_timeout_test();
+
+            Assert::AreEqual(ret, 0);
+        }
+
+        TEST_METHOD(bbr1_rto_recovery)
+        {
+            int ret = bbr1_rto_recovery_test();
 
             Assert::AreEqual(ret, 0);
         }
@@ -3913,6 +3983,12 @@ namespace UnitTest1
             Assert::AreEqual(ret, 0);
         }
 
+        TEST_METHOD(app_limited_bbr1_post_idle) {
+            int ret = app_limited_bbr1_post_idle_test();
+
+            Assert::AreEqual(ret, 0);
+        }
+
         TEST_METHOD(app_limited_cubic) {
             int ret = app_limited_cubic_test();
 
@@ -3947,6 +4023,30 @@ namespace UnitTest1
 
             Assert::AreEqual(ret, 0);
         }
+
+        TEST_METHOD(bdp_retry) {
+            int ret = bdp_retry_test();
+
+            Assert::AreEqual(ret, 0);
+        }
+
+        TEST_METHOD(bdp_zero_rtt_loss) {
+            int ret = bdp_zero_rtt_loss_test();
+
+            Assert::AreEqual(ret, 0);
+        }
+
+        TEST_METHOD(bdp_client_frame_each) {
+            int ret = bdp_client_frame_each_test();
+
+            Assert::AreEqual(ret, 0);
+        }
+
+        TEST_METHOD(bdp_client_frame_path) {
+            int ret = bdp_client_frame_path_test();
+
+            Assert::AreEqual(ret, 0);
+        }
         TEST_METHOD(bbr1_seed_startup) {
             int ret = bbr1_seed_startup_test();
 
@@ -3974,6 +4074,16 @@ namespace UnitTest1
         }
         TEST_METHOD(c4_seed_resuming) {
             int ret = c4_seed_resuming_test();
+
+            Assert::AreEqual(ret, 0);
+        }
+        TEST_METHOD(c4_seed_delay_threshold) {
+            int ret = c4_seed_delay_threshold_test();
+
+            Assert::AreEqual(ret, 0);
+        }
+        TEST_METHOD(c4_seed_backoff) {
+            int ret = c4_seed_backoff_test();
 
             Assert::AreEqual(ret, 0);
         }
@@ -4345,6 +4455,162 @@ namespace UnitTest1
             Assert::AreEqual(ret, 0);
         }
 
+        TEST_METHOD(spurious_reset_newreno) {
+            int ret = spurious_reset_newreno_test();
+
+            Assert::AreEqual(ret, 0);
+        }
+
+        TEST_METHOD(spurious_reset_cubic) {
+            int ret = spurious_reset_cubic_test();
+
+            Assert::AreEqual(ret, 0);
+        }
+
+        TEST_METHOD(spurious_reset_dcubic) {
+            int ret = spurious_reset_dcubic_test();
+
+            Assert::AreEqual(ret, 0);
+        }
+
+        TEST_METHOD(spurious_reset_fastcc) {
+            int ret = spurious_reset_fastcc_test();
+
+            Assert::AreEqual(ret, 0);
+        }
+
+        TEST_METHOD(spurious_reset_bbr1) {
+            int ret = spurious_reset_bbr1_test();
+
+            Assert::AreEqual(ret, 0);
+        }
+
+        TEST_METHOD(spurious_reset_bbr) {
+            int ret = spurious_reset_bbr_test();
+
+            Assert::AreEqual(ret, 0);
+        }
+
+        TEST_METHOD(spurious_reset_c4) {
+            int ret = spurious_reset_c4_test();
+
+            Assert::AreEqual(ret, 0);
+        }
+
+        TEST_METHOD(spurious_reset_prague) {
+            int ret = spurious_reset_prague_test();
+
+            Assert::AreEqual(ret, 0);
+        }
+
+        TEST_METHOD(spurious_reset_chained) {
+            int ret = spurious_reset_chained_test();
+
+            Assert::AreEqual(ret, 0);
+        }
+
+        TEST_METHOD(spurious_reset_genuine) {
+            int ret = spurious_reset_genuine_test();
+
+            Assert::AreEqual(ret, 0);
+        }
+
+        TEST_METHOD(spurious_reset_genuine_bbr1) {
+            int ret = spurious_reset_genuine_bbr1_test();
+
+            Assert::AreEqual(ret, 0);
+        }
+
+        TEST_METHOD(spurious_reset_genuine_bbr) {
+            int ret = spurious_reset_genuine_bbr_test();
+
+            Assert::AreEqual(ret, 0);
+        }
+
+        TEST_METHOD(spurious_reset_genuine_c4) {
+            int ret = spurious_reset_genuine_c4_test();
+
+            Assert::AreEqual(ret, 0);
+        }
+
+        TEST_METHOD(spurious_reset_genuine_prague) {
+            int ret = spurious_reset_genuine_prague_test();
+
+            Assert::AreEqual(ret, 0);
+        }
+
+        TEST_METHOD(spurious_reset_repeat) {
+            int ret = spurious_reset_repeat_test();
+
+            Assert::AreEqual(ret, 0);
+        }
+
+        TEST_METHOD(spurious_reset_other_address) {
+            int ret = spurious_reset_other_address_test();
+
+            Assert::AreEqual(ret, 0);
+        }
+
+        TEST_METHOD(spurious_reset_port_then_address) {
+            int ret = spurious_reset_port_then_address_test();
+
+            Assert::AreEqual(ret, 0);
+        }
+
+        TEST_METHOD(spurious_cubic_slow_start) {
+            int ret = spurious_cubic_slow_start_test();
+
+            Assert::AreEqual(ret, 0);
+        }
+
+        TEST_METHOD(spurious_startup_newreno) {
+            int ret = spurious_startup_newreno_test();
+
+            Assert::AreEqual(ret, 0);
+        }
+
+        TEST_METHOD(spurious_startup_cubic) {
+            int ret = spurious_startup_cubic_test();
+
+            Assert::AreEqual(ret, 0);
+        }
+
+        TEST_METHOD(spurious_startup_dcubic) {
+            int ret = spurious_startup_dcubic_test();
+
+            Assert::AreEqual(ret, 0);
+        }
+
+        TEST_METHOD(spurious_startup_fastcc) {
+            int ret = spurious_startup_fastcc_test();
+
+            Assert::AreEqual(ret, 0);
+        }
+
+        TEST_METHOD(spurious_startup_bbr1) {
+            int ret = spurious_startup_bbr1_test();
+
+            Assert::AreEqual(ret, 0);
+        }
+
+        TEST_METHOD(spurious_startup_bbr) {
+            int ret = spurious_startup_bbr_test();
+
+            Assert::AreEqual(ret, 0);
+        }
+
+        TEST_METHOD(spurious_startup_c4) {
+            int ret = spurious_startup_c4_test();
+
+            Assert::AreEqual(ret, 0);
+        }
+
+        TEST_METHOD(spurious_startup_prague) {
+            int ret = spurious_startup_prague_test();
+
+            Assert::AreEqual(ret, 0);
+        }
+
         TEST_METHOD(migration_retire_old_cid) {
             int ret = migration_retire_old_cid_test();
 
@@ -4502,6 +4768,66 @@ namespace UnitTest1
 
         TEST_METHOD(multipath_nat_abandon) {
             int ret = multipath_nat_abandon_test();
+
+            Assert::AreEqual(ret, 0);
+        }
+
+        TEST_METHOD(multipath_late_cid) {
+            int ret = multipath_late_cid_test();
+
+            Assert::AreEqual(ret, 0);
+        }
+
+        TEST_METHOD(multipath_late_cid_abandon) {
+            int ret = multipath_late_cid_abandon_test();
+
+            Assert::AreEqual(ret, 0);
+        }
+
+        TEST_METHOD(multipath_late_cid_server_abandon) {
+            int ret = multipath_late_cid_server_abandon_test();
+
+            Assert::AreEqual(ret, 0);
+        }
+
+        TEST_METHOD(multipath_late_cid_timeout) {
+            int ret = multipath_late_cid_timeout_test();
+
+            Assert::AreEqual(ret, 0);
+        }
+
+        TEST_METHOD(multipath_late_cid_challenge_fail) {
+            int ret = multipath_late_cid_challenge_fail_test();
+
+            Assert::AreEqual(ret, 0);
+        }
+
+        TEST_METHOD(multipath_bundle_cid) {
+            int ret = multipath_bundle_cid_test();
+
+            Assert::AreEqual(ret, 0);
+        }
+
+        TEST_METHOD(multipath_cid_before_challenge) {
+            int ret = multipath_cid_before_challenge_test();
+
+            Assert::AreEqual(ret, 0);
+        }
+
+        TEST_METHOD(multipath_cid_after_challenge) {
+            int ret = multipath_cid_after_challenge_test();
+
+            Assert::AreEqual(ret, 0);
+        }
+
+        TEST_METHOD(multipath_challenge_flood) {
+            int ret = multipath_challenge_flood_test();
+
+            Assert::AreEqual(ret, 0);
+        }
+
+        TEST_METHOD(multipath_abandon_unused) {
+            int ret = multipath_abandon_unused_test();
 
             Assert::AreEqual(ret, 0);
         }
@@ -4668,6 +4994,18 @@ namespace UnitTest1
             Assert::AreEqual(ret, 0);
         }
 
+        TEST_METHOD(multipath_abandon_repeat) {
+            int ret = multipath_abandon_repeat_test();
+
+            Assert::AreEqual(ret, 0);
+        }
+
+        TEST_METHOD(multipath_observed_address_repeat) {
+            int ret = multipath_observed_address_repeat_test();
+
+            Assert::AreEqual(ret, 0);
+        }
+
         TEST_METHOD(multipath_unique_path_id) {
             int ret = multipath_unique_path_id_test();
 
@@ -4776,6 +5114,12 @@ namespace UnitTest1
 
         TEST_METHOD(h3zero_incoming_unidir) {
             int ret = h3zero_incoming_unidir_test();
+
+            Assert::AreEqual(ret, 0);
+        }
+
+        TEST_METHOD(h3zero_stream_released) {
+            int ret = h3zero_stream_released_test();
 
             Assert::AreEqual(ret, 0);
         }
@@ -5319,6 +5663,24 @@ namespace UnitTest1
 
         TEST_METHOD(picomask_udp_path) {
             int ret = picomask_udp_path_test();
+
+            Assert::AreEqual(ret, 0);
+        }
+
+        TEST_METHOD(picomask_nat) {
+            int ret = picomask_nat_test();
+
+            Assert::AreEqual(ret, 0);
+        }
+
+        TEST_METHOD(picomask_migration_datagram) {
+            int ret = picomask_migration_datagram_test();
+
+            Assert::AreEqual(ret, 0);
+        }
+
+        TEST_METHOD(picomask_retire_datagram) {
+            int ret = picomask_retire_datagram_test();
 
             Assert::AreEqual(ret, 0);
         }
