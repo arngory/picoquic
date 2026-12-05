@@ -5,14 +5,15 @@ This is a fork of [private-octopus/picoquic](https://github.com/private-octopus/
 EndPositive/slipstream-picoquic. That fork was based on upstream `4bdf7c71` (2024-11-25), and it lacked
 upstream's later security fixes.
 
-Base: upstream tag `v2026.11.21.92fa226` (commit `92fa226`).
+Base: upstream tag `v2026.11.21.92fa226` (commit `92fa226`), the tag the series was ported onto. Upstream tag
+`v2026.12.04.27cd40d` (commit `27cd40d`) is merged on top (2026-12-05, "Upstream merged into the line" below).
 
 ## Branches
 
 | Branch | What it holds |
 |---|---|
 | `master` | A mirror of upstream `master`. It carries no changes of ours. |
-| `slipstream-port` | The base tag plus the patch series below. The slipstream server and Niko pin this line. |
+| `slipstream` | The base tag plus the patch series below, and the upstream tags merged since. The slipstream server and Niko pin this line. |
 
 ## Patches
 
@@ -59,6 +60,7 @@ patch at the next rebase.
 | Round 3: an acked POLL packet counted once in `data_acked` (it was counted once more for each POLL) | 4 |
 | Round 3: enforced MTU 64 by default, `#error` outside [64, 1200], the link-time tag | 2 |
 | Round 3: the reorder-bound tests use `PICOQUIC_REORDER_MEMORY_FACTOR` | 12 |
+| After the merge of `27cd40d`: cubic's spurious-reset restore compares with `PICOQUIC_PATH_CWIN_INITIAL` | 9 |
 
 Patches 9 and 10 are tuning values carried over from the old fork. They will be measured again in the soak test
 through real resolvers, and any that turn out not to be needed will be dropped.
@@ -109,6 +111,27 @@ they check the bound the fork has (with the bound doubled in `frames.c`, all thr
 Round 3 added five tests: `vn_bounds`, `initial_send_mtu_bounds`, `small_mtu_handshake`, `path_id_override` and
 `poll_ack_count`. Each fails on the code before its fix. picoquic_ct never sets small send MTUs otherwise, so
 `small_mtu_handshake` is the only test of the paths that QUIC over DNS takes at small MTUs.
+
+## Upstream merged into the line
+
+`v2026.12.04.27cd40d` was merged into `slipstream` (2026-12-05), not rebased onto: the commits that the slipstream
+server and client pin stay on the line. Its one conflict, `cubic_reset()`, keeps both upstream's pre-reset state and
+the series' initial window in path MTUs; every added and removed line of the series is the same on the new tag as on
+`92fa226`. Upstream's new `multipath_abandon_repeat` test calls `picoquic_process_ack_of_frames()` with the series'
+signature (patch 10), in the merge commit. The fetched picotls is still `e446233b`; upstream changed no build file.
+
+`picoquic_ct`, each test alone with a 300 s limit, failures run again one at a time (16 at once made the socket tests
+collide on their ports), Release, one machine (48 cores): the plain tag fails 1 of 808 tests (`mediatest_wifi`); the
+line fails 177 of 813, where the line before the merge failed 164 of 761. With the deliberate values set back on the
+merged line (enforced MTU 1200, patches 9 to 12 reverted), 3 fail: `mediatest_wifi`, as on the tag, and
+`vn_bounds` and `initial_send_mtu_bounds`, which test the floor of 64. So none of the 177 is a regression of the
+merge. Of upstream's 54 new tests, 10 fail on the line, all for the values: the multipath tests of paths that wait
+for a peer CID (`multipath_late_cid*`, `multipath_cid_*_challenge`, `multipath_bundle_cid`,
+`multipath_abandon_unused`) and `bdp_retry`, `bdp_zero_rtt_loss` exceed their time limits, and
+`multipath_late_cid_server_abandon` waits 100 ms for the peer's PATH_ABANDON, which comes later. All 10 fail at the
+enforced MTU of 64 alone, 6 of them also at patches 9 to 12 alone. Four older tests fail now and did not before, also on time limits:
+`bdp_rtt` (both together), `l4s_prague_shallow` and `satellite_small` (the MTU), `multipath_socket_error` (patches 9
+to 12). A Debug build with ASan and UBSan gave no sanitizer report on any test.
 
 ## Upstream defenses weakened on purpose
 
